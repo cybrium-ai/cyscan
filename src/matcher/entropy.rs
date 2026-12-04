@@ -430,6 +430,78 @@ pub fn scan_file(path: &Path, source: &str) -> Vec<Finding> {
     findings
 }
 
+/// Body characters of base64 / base64url / hex blobs. A genuine
+/// credential is delimited by a quote, assignment, whitespace or
+/// punctuation -- never flush against one of these. When a secret-rule
+/// match sits immediately beside one, the match is a slice carved out of
+/// a longer blob (an npm `integrity` hash, an embedded binary, a git SHA,
+/// a minified identifier) rather than a bounded token.
+fn is_blob_body_char(c: char) -> bool {
+    c.is_ascii_alphanumeric() || matches!(c, '+' | '/' | '=')
+}
+
+/// A value that is structurally a well-known non-secret digest: a UUID,
+/// or a pure-hex string of MD5 (32) / SHA-1 or git-SHA (40) / SHA-256
+/// (64) length. These are never provider credentials, whatever delimiter
+/// surrounds them.
+fn is_structural_non_secret(s: &str) -> bool {
+    // UUID 8-4-4-4-12.
+    if s.len() == 36 {
+        let parts: Vec<&str> = s.split('-').collect();
+        if parts.len() == 5
+            && parts[0].len() == 8
+            && parts[1].len() == 4
+            && parts[2].len() == 4
+            && parts[3].len() == 4
+            && parts[4].len() == 12
+            && parts.iter().all(|p| p.chars().all(|c| c.is_ascii_hexdigit()))
+        {
+            return true;
+        }
+    }
+    // Pure hex digest lengths.
+    matches!(s.len(), 32 | 40 | 64) && s.chars().all(|c| c.is_ascii_hexdigit())
+}
+
+/// False-positive gate for provider secret-regex rules (`CBR-SEC-*`),
+/// which the regex matcher otherwise emits with no credential
+/// validation. This is the gap that let the Okta / hex-SHA patterns fire
+/// tens of thousands of times on lockfile integrity hashes, embedded
+/// base64, and git SHAs in a polyglot repo -- burying the handful of real
+/// findings. Deliberately tight so it never drops a bounded, delimited
+/// provider token:
+///
+///   `line`     full source line the match came from
+///   `start`    byte offset of the whole match within `line`
+///   `end`      byte offset of the match end within `line`
+///   `captured` credential text the rule captured (group 1, or whole match)
+pub(crate) fn secret_is_false_positive(
+    line: &str,
+    start: usize,
+    end: usize,
+    captured: &str,
+) -> bool {
+    // (1) Embedding check -- the dominant fix. If a base64/hex body
+    //     character sits flush against either edge of the match, the
+    //     "secret" is a fragment of a longer contiguous blob (integrity
+    //     hash, embedded binary, git SHA, minified identifier), not a
+    //     delimited credential. A real token is bounded by a quote,
+    //     whitespace, assignment or punctuation on both sides.
+    let left = line.get(..start).and_then(|s| s.chars().next_back());
+    let right = line.get(end..).and_then(|s| s.chars().next());
+    if left.map_or(false, is_blob_body_char) || right.map_or(false, is_blob_body_char) {
+        return true;
+    }
+
+    // (2) Structural non-secrets: the captured value IS a UUID or a pure
+    //     hex digest. Never a provider credential, whatever delimits it.
+    if is_structural_non_secret(captured) {
+        return true;
+    }
+
+    false
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -510,5 +582,37 @@ mod tests {
         let source = r#"secret = "M3: NL → SemanticQuery AST via BYO-LLM.""#;
         let findings = scan_file(Path::new("demo.txt"), source);
         assert!(findings.iter().all(|f| !f.snippet.is_empty()));
+    }
+
+    // ── provider secret-rule FP gate ────────────────────────────────
+
+    #[test]
+    fn secret_gate_drops_blob_embedded_match() {
+        // Token wedged inside a longer base64 run (an npm integrity hash
+        // or embedded blob). Both edges are base64 body chars.
+        let line = "sha512oktaAbCdEf0012345678901234567890123456789012abc/def==";
+        let start = 6; // 'o' of okta
+        let end = line.len() - 8; // still inside the blob
+        let captured = &line[start..end];
+        assert!(secret_is_false_positive(line, start, end, captured));
+    }
+
+    #[test]
+    fn secret_gate_keeps_quote_delimited_token() {
+        // A genuine provider token, bounded by quotes -- must survive.
+        let line = r#"OKTA_API_TOKEN = "00aBcDeFgH1234567890aBcDeFgH1234567890aBcD""#;
+        let start = line.find("00").unwrap();
+        let end = start + 42; // 00 + 40 chars
+        let captured = &line[start..end];
+        assert!(!secret_is_false_positive(line, start, end, captured));
+    }
+
+    #[test]
+    fn secret_gate_drops_git_sha_and_uuid() {
+        assert!(is_structural_non_secret("da39a3ee5e6b4b0d3255bfef95601890afd80709"));
+        assert!(is_structural_non_secret("550e8400e29b41d4a716446655440000")); // 32 hex
+        assert!(is_structural_non_secret("550e8400-e29b-41d4-a716-446655440000"));
+        // A mixed-case 42-char Okta-shaped token is NOT a hex digest.
+        assert!(!is_structural_non_secret("00aBcDeFgH1234567890aBcDeFgH1234567890aBcD"));
     }
 }

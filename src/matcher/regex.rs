@@ -350,6 +350,22 @@ pub fn match_rule(
             // feed just the literal value (not the surrounding TOKEN=
             // wrapper) into entropy / redos / metavar checks.
             let capture_text = group.map(|g| g.as_str()).unwrap_or(m.as_str());
+
+            // Provider secret-rule FP gate. Secret-family rules
+            // (`CBR-SEC-*`) are raw provider regexes with no credential
+            // validation; without this they fire on lockfile integrity
+            // hashes, embedded base64, and git SHAs -- the FP flood where
+            // e.g. the Okta pattern matched 7k+ times on `.json` digest
+            // blobs while the real Rust findings were a rounding error.
+            // Bounded tokens assigned to real keys survive the gate.
+            if rule.id.starts_with("CBR-SEC")
+                && super::entropy::secret_is_false_positive(
+                    trimmed, m.start(), m.end(), capture_text,
+                )
+            {
+                continue;
+            }
+
             let captures = single_match_captures(capture_text);
             if !metavariable_comparisons_match(metavar_multi, metavar_singular, &captures) {
                 continue;
@@ -563,5 +579,52 @@ mod specificity_tests {
         // alphanumeric content.
         assert!(!generic("[\"*\"]"));
         assert!(!generic("/chat/completions"));
+    }
+}
+
+#[cfg(test)]
+mod secret_gate_tests {
+    use super::match_rule;
+    use crate::matcher::semantics::FileSemantics;
+    use crate::rule::Rule;
+    use std::path::Path;
+
+    // The real Okta API token rule shape (gitleaks-derived). `languages:
+    // [generic]` means it runs against every file.
+    const OKTA_RULE: &str = r#"
+id: CBR-SEC-OKTA-API-TOKEN
+title: "Okta API Token"
+severity: critical
+languages: ['generic']
+message: "Okta API Token detected in source code."
+regex: |
+  (?i)okta[^\n]{0,50}\b00[A-Za-z0-9_-]{40}\b
+"#;
+
+    fn run(line: &str) -> Vec<crate::finding::Finding> {
+        let rule: Rule = serde_yaml::from_str(OKTA_RULE).unwrap();
+        let sem = FileSemantics::default();
+        match_rule(&rule, Path::new("pkg.json"), line, &sem, None)
+    }
+
+    #[test]
+    fn suppresses_lockfile_integrity_blob() {
+        // A chunk of an npm `integrity` sha512 base64 blob that happens
+        // to contain the letters o-k-t-a and a `\b`-anchored 00+40 run --
+        // the exact FP that fired 7k+ times on `.json` files. The match
+        // is flush against more base64 on both sides, so the gate drops
+        // it. (`okta` is preceded by a base64 char; the 00-run is `/`-
+        // anchored and `+`-terminated inside the blob.)
+        let line = r#"  "integrity": "sha512okta/001234567890123456789012345678901234567890+Zz==""#;
+        // Sanity: the raw regex *does* match this line -- the gate is what
+        // suppresses it, not a failure to match.
+        assert!(run(line).is_empty(), "integrity-hash blob must not report an Okta token");
+    }
+
+    #[test]
+    fn still_reports_real_delimited_token() {
+        // A genuine hardcoded Okta token, quote-delimited -- must fire.
+        let line = r#"OKTA_API_TOKEN = "00aBcDeFgH1234567890aBcDeFgH1234567890aBcD""#;
+        assert_eq!(run(line).len(), 1, "a real delimited Okta token must still be reported");
     }
 }

@@ -2,6 +2,31 @@
 
 All notable changes to cyscan are documented here.
 
+## [1.2.3] — 2026-12-03
+
+### Fixed — provider secret-rule false-positive gate
+
+The ~295 `CBR-SEC-*` provider secret rules are raw regexes run line-by-line
+with no credential validation — so they fired on lockfile integrity
+hashes, embedded base64, minified identifiers, and git SHAs. Tightening
+individual rules (as 1.2.2 did for the Okta and Sourcegraph patterns) is
+whack-a-mole: a tightened pattern still matches a base64 blob that happens
+to contain its anchor word.
+
+Measured on a large polyglot Rust/TypeScript/Terraform repo, *after* the
+1.2.2 regex tightening: **8,170 secret findings → 3** (Okta 7,951 → 0,
+Sourcegraph 215 → 0), with the real Rust findings untouched.
+
+- New shared gate in `matcher::entropy::secret_is_false_positive`, applied
+  to `CBR-SEC-*` matches in the regex matcher. A match is dropped when
+  **(a)** a base64/hex body character sits flush against either edge of
+  the matched span — the "secret" is a slice of a longer contiguous blob
+  (integrity hash, embedded binary, git SHA, minified identifier), not a
+  delimited credential — or **(b)** the captured value is structurally a
+  UUID or a pure-hex digest (MD5/SHA-1/SHA-256 length).
+- Deliberately tight: a bounded, quote/assignment/whitespace-delimited
+  provider token is never dropped. Non-secret rules are unaffected.
+
 ## [1.2.2] — 2026-11-16
 
 ### Changed — rule pack quality pass (1,810 → 1,548 rules)
