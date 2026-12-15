@@ -1,0 +1,16 @@
+id:        CBR-CRYPTO-JS-RSA-KEYGEN
+title:     "RSA key generation (quantum-vulnerable — Shor)"
+severity:  info
+languages: [javascript, typescript]
+cwe:       ['CWE-327']
+source:    cybrium/crypto-bom
+message: |
+  RSA key generation detected (crypto.generateKeyPair 'rsa'). Broken by Shor's
+  algorithm on a quantum computer. Crypto-BOM inventory signal for post-quantum
+  migration (NIST FIPS 203/204, CNSA 2.0).
+query: |
+  (call_expression
+    function: (member_expression
+                object: (identifier) @o (#eq? @o "crypto")
+                property: (property_identifier) @p (#match? @p "^generateKeyPair(Sync)?$"))
+    arguments: (arguments . (string) @alg (#match? @alg "^['\"]rsa['\"]$"))) @call

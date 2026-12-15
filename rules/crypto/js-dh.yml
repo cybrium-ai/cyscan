@@ -1,0 +1,17 @@
+id:        CBR-CRYPTO-JS-DH-KEYGEN
+title:     "Diffie-Hellman key generation (quantum-vulnerable — Shor)"
+severity:  info
+languages: [javascript, typescript]
+cwe:       ['CWE-327']
+source:    cybrium/crypto-bom
+message: |
+  Finite-field Diffie-Hellman key generation detected (crypto.generateKeyPair 'dh').
+  Classical DH relies on discrete-log, broken by Shor's algorithm on a quantum
+  computer — harvest-now-decrypt-later exposure. Crypto-BOM inventory signal for
+  post-quantum migration (NIST FIPS 203, CNSA 2.0 — ML-KEM).
+query: |
+  (call_expression
+    function: (member_expression
+                object: (identifier) @o (#eq? @o "crypto")
+                property: (property_identifier) @p (#match? @p "^generateKeyPair(Sync)?$"))
+    arguments: (arguments . (string) @alg (#match? @alg "^['\"]dh['\"]$"))) @call

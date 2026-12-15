@@ -1,0 +1,17 @@
+id:        CBR-CRYPTO-JS-ED25519-KEYGEN
+title:     "Ed25519 key generation (quantum-vulnerable — Shor; classically strong)"
+severity:  info
+languages: [javascript, typescript]
+cwe:       ['CWE-327']
+source:    cybrium/crypto-bom
+message: |
+  Ed25519 key generation detected (crypto.generateKeyPair 'ed25519'). Excellent
+  classical cryptography, but still an elliptic-curve scheme broken by Shor's
+  algorithm on a quantum computer — a crypto-BOM inventory item, not a present-day
+  weakness. Track for post-quantum migration (NIST FIPS 204 — ML-DSA, or a hybrid).
+query: |
+  (call_expression
+    function: (member_expression
+                object: (identifier) @o (#eq? @o "crypto")
+                property: (property_identifier) @p (#match? @p "^generateKeyPair(Sync)?$"))
+    arguments: (arguments . (string) @alg (#match? @alg "^['\"]ed25519['\"]$"))) @call

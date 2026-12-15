@@ -1,0 +1,11 @@
+id:        CBR-CRYPTO-JAVA-RSA-KEYPAIR
+title:     "RSA key-pair generation (quantum-vulnerable — Shor)"
+severity:  info
+languages: [java]
+cwe:       ['CWE-327']
+source:    cybrium/crypto-bom
+message: |
+  RSA key-pair generation detected (`KeyPairGenerator.getInstance("RSA")`). RSA is
+  broken by Shor's algorithm on a quantum computer. Crypto-BOM inventory signal for
+  post-quantum migration (NIST FIPS 203/204, CNSA 2.0 — ML-KEM/ML-DSA).
+regex: 'KeyPairGenerator\.getInstance\s*\(\s*"RSA"'

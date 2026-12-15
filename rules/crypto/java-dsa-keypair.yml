@@ -1,0 +1,11 @@
+id:        CBR-CRYPTO-JAVA-DSA-KEYPAIR
+title:     "DSA key-pair generation (quantum-vulnerable — Shor)"
+severity:  info
+languages: [java]
+cwe:       ['CWE-327']
+source:    cybrium/crypto-bom
+message: |
+  DSA key-pair generation detected (`KeyPairGenerator.getInstance("DSA")`). DSA relies
+  on discrete-log, broken by Shor's algorithm on a quantum computer. Crypto-BOM
+  inventory signal for post-quantum migration (NIST FIPS 204, CNSA 2.0 — ML-DSA).
+regex: 'KeyPairGenerator\.getInstance\s*\(\s*"DSA"'
