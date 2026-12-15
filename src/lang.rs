@@ -207,12 +207,16 @@ impl Lang {
     }
 
     /// Returns the tree-sitter grammar if available. Languages without
-    /// a grammar (Java, Ruby, etc.) return None and use regex-only matching.
+    /// a grammar (Java, C, etc.) return None and use regex-only matching.
     pub fn tree_sitter(self) -> Option<Language> {
         Some(match self {
             Self::Python => tree_sitter_python::language(),
             Self::Javascript | Self::Typescript => tree_sitter_javascript::language(),
             Self::Go => tree_sitter_go::language(),
+            Self::Csharp => tree_sitter_c_sharp::language(),
+            Self::Ruby => tree_sitter_ruby::language(),
+            Self::Php => tree_sitter_php::language_php(),
+            Self::Rust => tree_sitter_rust::language(),
             // Languages without tree-sitter grammars compiled in — regex-only
             _ => return None,
         })

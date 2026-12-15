@@ -1,0 +1,19 @@
+id:        CBR-CRYPTO-CS-DSA-KEYGEN
+title:     "DSA key generation (quantum-vulnerable — Shor)"
+severity:  info
+languages: [csharp]
+cwe:       ['CWE-327']
+source:    cybrium/crypto-bom
+message: |
+  DSA key generation detected (DSA.Create / DSACng / DSACryptoServiceProvider).
+  Broken by Shor's algorithm on a quantum computer. Crypto-BOM inventory signal
+  for post-quantum migration (NIST FIPS 203/204, CNSA 2.0).
+query: |
+  [
+    (invocation_expression
+      function: (member_access_expression
+                  expression: (identifier) @o (#eq? @o "DSA")
+                  name: (identifier) @m (#eq? @m "Create"))) @hit
+    (object_creation_expression
+      type: (identifier) @t (#match? @t "^(DSACng|DSACryptoServiceProvider)$")) @hit
+  ]

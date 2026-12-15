@@ -1,0 +1,15 @@
+id:        CBR-CRYPTO-RS-RSA-KEYGEN
+title:     "RSA key generation (quantum-vulnerable — Shor)"
+severity:  info
+languages: [rust]
+cwe:       ['CWE-327']
+source:    cybrium/crypto-bom
+message: |
+  RSA key generation detected (Rsa::generate / RsaPrivateKey::new, rsa crate).
+  Broken by Shor's algorithm on a quantum computer. Crypto-BOM inventory signal
+  for post-quantum migration (NIST FIPS 203/204, CNSA 2.0).
+query: |
+  (call_expression
+    function: (scoped_identifier
+                path: (identifier) @p (#match? @p "^(Rsa|RsaPrivateKey)$")
+                name: (identifier) @n (#match? @n "^(generate|new)$"))) @hit
