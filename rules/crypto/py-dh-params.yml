@@ -1,0 +1,17 @@
+id:        CBR-CRYPTO-PY-DH-PARAMS
+title:     "Finite-field Diffie-Hellman parameter generation (quantum-vulnerable — Shor)"
+severity:  info
+languages: [python]
+cwe:       ['CWE-327']
+source:    cybrium/crypto-bom
+message: |
+  Finite-field Diffie-Hellman detected (`dh.generate_parameters`). Classical DH
+  key agreement relies on the discrete-log problem, which Shor's algorithm breaks
+  on a quantum computer — exposed to harvest-now-decrypt-later. Crypto-BOM
+  inventory signal for post-quantum migration (NIST FIPS 203 / CNSA 2.0 — move
+  key agreement to ML-KEM or a hybrid).
+query: |
+  (call
+    function: (attribute
+                object: (identifier) @obj (#eq? @obj "dh")
+                attribute: (identifier) @fn (#eq? @fn "generate_parameters"))) @call

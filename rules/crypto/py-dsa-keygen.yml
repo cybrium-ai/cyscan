@@ -1,0 +1,17 @@
+id:        CBR-CRYPTO-PY-DSA-KEYGEN
+title:     "DSA private-key generation (quantum-vulnerable — Shor)"
+severity:  info
+languages: [python]
+cwe:       ['CWE-327']
+source:    cybrium/crypto-bom
+message: |
+  DSA key generation detected (`dsa.generate_private_key`). DSA relies on the
+  discrete-log problem, which Shor's algorithm breaks on a quantum computer.
+  Crypto-BOM inventory signal for post-quantum migration (NIST FIPS 204 /
+  CNSA 2.0 — move signatures to ML-DSA). DSA is also deprecated in modern
+  TLS/SSH regardless of quantum risk.
+query: |
+  (call
+    function: (attribute
+                object: (identifier) @obj (#eq? @obj "dsa")
+                attribute: (identifier) @fn (#eq? @fn "generate_private_key"))) @call

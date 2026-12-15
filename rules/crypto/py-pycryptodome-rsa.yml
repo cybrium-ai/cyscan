@@ -1,0 +1,15 @@
+id:        CBR-CRYPTO-PY-RSA-PYCRYPTODOME
+title:     "RSA key generation via PyCryptodome (quantum-vulnerable — Shor)"
+severity:  info
+languages: [python]
+cwe:       ['CWE-327']
+source:    cybrium/crypto-bom
+message: |
+  RSA key generation via PyCryptodome/PyCrypto detected (`RSA.generate`). RSA is
+  broken by Shor's algorithm on a quantum computer. Crypto-BOM inventory signal
+  for post-quantum migration (NIST FIPS 203/204, CNSA 2.0).
+query: |
+  (call
+    function: (attribute
+                object: (identifier) @obj (#eq? @obj "RSA")
+                attribute: (identifier) @fn (#eq? @fn "generate"))) @call

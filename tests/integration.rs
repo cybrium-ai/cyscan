@@ -1769,6 +1769,32 @@ fn triaged_findings_do_not_trigger_fail_on() {
         .code(0);
 }
 
+/// Crypto-BOM pack (CBR-CRYPTO-*) — every classical key-gen call in the fixture
+/// is an inventory target. Zero-FP: the fixture holds only real crypto calls.
+#[test]
+fn fixture_scan_reports_crypto_bom_set() {
+    let manifest = env!("CARGO_MANIFEST_DIR");
+    let fixture  = format!("{manifest}/tests/fixtures/crypto_bom.py");
+    let rules    = format!("{manifest}/rules/crypto");
+
+    let out = Command::cargo_bin("cyscan").unwrap()
+        .args(["scan", &fixture, "--rules", &rules, "--format", "json"])
+        .assert()
+        .get_output()
+        .stdout
+        .clone();
+    let stdout = String::from_utf8(out).unwrap();
+    for id in [
+        "CBR-CRYPTO-PY-RSA-KEYGEN",
+        "CBR-CRYPTO-PY-DSA-KEYGEN",
+        "CBR-CRYPTO-PY-ECDSA-KEYGEN",
+        "CBR-CRYPTO-PY-DH-PARAMS",
+        "CBR-CRYPTO-PY-RSA-PYCRYPTODOME",
+    ] {
+        assert!(stdout.contains(id), "expected {id} in output:\n{stdout}");
+    }
+}
+
 fn copy_tree(src: &std::path::Path, dst: &std::path::Path) {
     for entry in std::fs::read_dir(src).unwrap() {
         let entry = entry.unwrap();

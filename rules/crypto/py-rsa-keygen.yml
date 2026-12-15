@@ -1,0 +1,19 @@
+id:        CBR-CRYPTO-PY-RSA-KEYGEN
+title:     "RSA private-key generation (quantum-vulnerable — Shor)"
+severity:  info
+languages: [python]
+cwe:       ['CWE-327']
+source:    cybrium/crypto-bom
+message: |
+  RSA key generation detected (`rsa.generate_private_key`). RSA is broken by a
+  cryptographically relevant quantum computer (Shor's algorithm), so anything it
+  protects is exposed to harvest-now-decrypt-later. This is a crypto-BOM
+  inventory signal, not a present-day bug — track it for post-quantum migration
+  (NIST FIPS 203/204, CNSA 2.0). Plan a hybrid or ML-KEM/ML-DSA successor.
+# Tree-sitter query against the Python grammar — matches `rsa.generate_private_key(...)`
+# (cryptography hazmat API). Attribute form only; the bare-import form is a later increment.
+query: |
+  (call
+    function: (attribute
+                object: (identifier) @obj (#eq? @obj "rsa")
+                attribute: (identifier) @fn (#eq? @fn "generate_private_key"))) @call
