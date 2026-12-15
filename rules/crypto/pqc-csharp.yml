@@ -1,0 +1,11 @@
+id:        CBR-CRYPTO-CS-PQC-ADOPTION
+title:     "Post-quantum cryptography in use — Kyber / MLKEM / Dilithium / SPHINCS (quantum-safe)"
+severity:  info
+languages: [csharp]
+cwe:       []
+source:    cybrium/crypto-bom
+message: |
+  Post-quantum primitive referenced (ML-KEM / ML-DSA / Kyber / Dilithium / SPHINCS+ /
+  FALCON). Positive crypto-BOM signal — quantum-safe per NIST FIPS 203/204/205.
+query: |
+  (using_directive (qualified_name (identifier) @n (#match? @n "(?i)(ml[_-]?kem|ml[_-]?dsa|kyber|dilithium|sphincs|slh[_-]?dsa|falcon|sntrup|liboqs|pqcrypto|pqclean)"))) @hit

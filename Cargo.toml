@@ -1,6 +1,6 @@
 [package]
 name        = "cyscan"
-version     = "1.2.7"
+version     = "1.2.8"
 edition     = "2021"
 description = "Cybrium Scan — fast multi-language SAST engine"
 license     = "Apache-2.0"
@@ -43,6 +43,7 @@ tree-sitter-c-sharp    = "0.21"
 tree-sitter-ruby       = "0.21"
 tree-sitter-php        = "0.22"
 tree-sitter-rust       = "0.21"
+tree-sitter-java       = "0.21"
 
 # Logging + error handling — keep it small
 anyhow      = "1"

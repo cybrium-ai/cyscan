@@ -8,4 +8,9 @@ message: |
   RSA key-pair generation detected (`KeyPairGenerator.getInstance("RSA")`). RSA is
   broken by Shor's algorithm on a quantum computer. Crypto-BOM inventory signal for
   post-quantum migration (NIST FIPS 203/204, CNSA 2.0 — ML-KEM/ML-DSA).
-regex: 'KeyPairGenerator\.getInstance\s*\(\s*"RSA"'
+query: |
+  (method_invocation
+    object: [(identifier) @o (#eq? @o "KeyPairGenerator")
+             (field_access field: (identifier) @o (#eq? @o "KeyPairGenerator"))]
+    name: (identifier) @m (#eq? @m "getInstance")
+    arguments: (argument_list (string_literal (string_fragment) @s (#eq? @s "RSA")))) @hit

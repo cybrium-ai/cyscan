@@ -9,4 +9,9 @@ message: |
   ECDSA/ECDH over classical curves is broken by Shor's algorithm on a quantum
   computer. Crypto-BOM inventory signal for post-quantum migration (NIST FIPS 203/204,
   CNSA 2.0 — ML-KEM/ML-DSA or hybrid).
-regex: 'KeyPairGenerator\.getInstance\s*\(\s*"(EC|ECDSA|ECDH)"'
+query: |
+  (method_invocation
+    object: [(identifier) @o (#eq? @o "KeyPairGenerator")
+             (field_access field: (identifier) @o (#eq? @o "KeyPairGenerator"))]
+    name: (identifier) @m (#eq? @m "getInstance")
+    arguments: (argument_list (string_literal (string_fragment) @s (#match? @s "^(EC|ECDSA|ECDH)$")))) @hit

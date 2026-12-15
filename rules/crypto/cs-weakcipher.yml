@@ -1,0 +1,18 @@
+id:        CBR-CRYPTO-CS-WEAKCIPHER
+title:     "Deprecated symmetric cipher — DES / 3DES / RC4 (broken, remove)"
+severity:  info
+languages: [csharp]
+cwe:       ['CWE-327']
+source:    cybrium/crypto-bom
+message: |
+  Deprecated symmetric cipher in use (DES / 3DES / RC4). Broken or critically
+  weak regardless of quantum; crypto-BOM hygiene signal — remove in favour of
+  AES-GCM / ChaCha20-Poly1305.
+query: |
+  [
+    (invocation_expression function: (member_access_expression
+      expression: (identifier) @o (#match? @o "^(DES|TripleDES|RC2)$")
+      name: (identifier) @m (#eq? @m "Create"))) @hit
+    (object_creation_expression type: (identifier) @t
+      (#match? @t "^(DESCryptoServiceProvider|TripleDESCryptoServiceProvider|RC2CryptoServiceProvider)$")) @hit
+  ]

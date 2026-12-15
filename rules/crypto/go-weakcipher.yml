@@ -1,0 +1,14 @@
+id:        CBR-CRYPTO-GO-WEAKCIPHER
+title:     "Deprecated symmetric cipher — DES / 3DES / RC4 (broken, remove)"
+severity:  info
+languages: [go]
+cwe:       ['CWE-327']
+source:    cybrium/crypto-bom
+message: |
+  Deprecated symmetric cipher in use (DES / 3DES / RC4). Broken or critically
+  weak regardless of quantum; crypto-BOM hygiene signal — remove in favour of
+  AES-GCM / ChaCha20-Poly1305.
+query: |
+  (call_expression function: (selector_expression
+    operand: (identifier) @o (#match? @o "^(des|rc4)$")
+    field: (field_identifier) @f (#match? @f "^(NewCipher|NewTripleDESCipher)$"))) @hit

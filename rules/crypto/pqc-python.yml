@@ -1,0 +1,14 @@
+id:        CBR-CRYPTO-PY-PQC-ADOPTION
+title:     "Post-quantum cryptography in use — Kyber / MLKEM / Dilithium / SPHINCS (quantum-safe)"
+severity:  info
+languages: [python]
+cwe:       []
+source:    cybrium/crypto-bom
+message: |
+  Post-quantum primitive imported (ML-KEM / ML-DSA / Kyber / Dilithium / SPHINCS+ /
+  FALCON). Positive crypto-BOM signal — quantum-safe per NIST FIPS 203/204/205.
+query: |
+  [
+    (import_statement name: (dotted_name (identifier) @m (#match? @m "(?i)(ml[_-]?kem|ml[_-]?dsa|kyber|dilithium|sphincs|slh[_-]?dsa|falcon|sntrup|liboqs|pqcrypto|pqclean|^oqs$)")))
+    (import_from_statement module_name: (dotted_name (identifier) @m (#match? @m "(?i)(ml[_-]?kem|ml[_-]?dsa|kyber|dilithium|sphincs|slh[_-]?dsa|falcon|sntrup|liboqs|pqcrypto|pqclean|^oqs$)")))
+  ] @hit

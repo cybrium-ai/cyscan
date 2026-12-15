@@ -1,0 +1,16 @@
+id:        CBR-CRYPTO-JS-PQC-ADOPTION
+title:     "Post-quantum cryptography in use — Kyber / MLKEM / Dilithium / SPHINCS (quantum-safe)"
+severity:  info
+languages: [javascript, typescript]
+cwe:       []
+source:    cybrium/crypto-bom
+message: |
+  Post-quantum primitive imported (ML-KEM / ML-DSA / Kyber / Dilithium / SPHINCS+ /
+  FALCON). Positive crypto-BOM signal — quantum-safe per NIST FIPS 203/204/205.
+query: |
+  [
+    (import_statement source: (string (string_fragment) @s (#match? @s "(?i)(ml[_-]?kem|ml[_-]?dsa|kyber|dilithium|sphincs|slh[_-]?dsa|falcon|sntrup|liboqs|pqcrypto|pqclean)")))
+    (call_expression
+      function: (identifier) @fn (#eq? @fn "require")
+      arguments: (arguments (string (string_fragment) @s (#match? @s "(?i)(ml[_-]?kem|ml[_-]?dsa|kyber|dilithium|sphincs|slh[_-]?dsa|falcon|sntrup|liboqs|pqcrypto|pqclean)"))))
+  ] @hit

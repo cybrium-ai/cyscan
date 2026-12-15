@@ -1,0 +1,14 @@
+id:        CBR-CRYPTO-PY-ECDSA-CURVE
+title:     "Classical elliptic curve SECP256R1/384R1/521R1 (ECDSA/ECDH — quantum-vulnerable, Shor)"
+severity:  info
+languages: [python]
+cwe:       ['CWE-327']
+source:    cybrium/crypto-bom
+message: |
+  Classical elliptic curve selected (SECP256R1 / SECP384R1 / SECP521R1 / SECP256K1).
+  Elliptic-curve keys (ECDSA / ECDH) are broken by Shor on a quantum computer.
+  Crypto-BOM inventory signal for post-quantum migration (NIST FIPS 203/204, CNSA 2.0).
+query: |
+  (call function: (attribute
+    object: (identifier) @o (#eq? @o "ec")
+    attribute: (identifier) @a (#match? @a "^SECP(256R1|384R1|521R1|256K1|224R1)$"))) @hit
