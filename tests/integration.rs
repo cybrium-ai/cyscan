@@ -1795,6 +1795,30 @@ fn fixture_scan_reports_crypto_bom_set() {
     }
 }
 
+/// Crypto-BOM Go tranche (CBR-CRYPTO-GO-*) — classical key material, zero-FP.
+#[test]
+fn fixture_scan_reports_crypto_bom_go_set() {
+    let manifest = env!("CARGO_MANIFEST_DIR");
+    let fixture  = format!("{manifest}/tests/fixtures/crypto_bom.go");
+    let rules    = format!("{manifest}/rules/crypto");
+
+    let out = Command::cargo_bin("cyscan").unwrap()
+        .args(["scan", &fixture, "--rules", &rules, "--format", "json"])
+        .assert()
+        .get_output()
+        .stdout
+        .clone();
+    let stdout = String::from_utf8(out).unwrap();
+    for id in [
+        "CBR-CRYPTO-GO-RSA-KEYGEN",
+        "CBR-CRYPTO-GO-ECDSA-KEYGEN",
+        "CBR-CRYPTO-GO-ED25519-KEYGEN",
+        "CBR-CRYPTO-GO-DSA-KEYGEN",
+    ] {
+        assert!(stdout.contains(id), "expected {id} in output:\n{stdout}");
+    }
+}
+
 fn copy_tree(src: &std::path::Path, dst: &std::path::Path) {
     for entry in std::fs::read_dir(src).unwrap() {
         let entry = entry.unwrap();

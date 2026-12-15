@@ -1,0 +1,17 @@
+id:        CBR-CRYPTO-GO-ED25519-KEYGEN
+title:     "Ed25519 key generation (quantum-vulnerable — Shor; classically strong)"
+severity:  info
+languages: [go]
+cwe:       ['CWE-327']
+source:    cybrium/crypto-bom
+message: |
+  Ed25519 key generation detected (`ed25519.GenerateKey`). Ed25519 is excellent
+  classical cryptography but is still an elliptic-curve scheme broken by Shor's
+  algorithm on a quantum computer — a crypto-BOM inventory item, not a present-day
+  weakness. Track for post-quantum migration (NIST FIPS 204 — ML-DSA, or a hybrid
+  signature).
+query: |
+  (call_expression
+    function: (selector_expression
+                operand: (identifier) @pkg (#eq? @pkg "ed25519")
+                field: (field_identifier) @fn (#eq? @fn "GenerateKey"))) @call
