@@ -1,0 +1,15 @@
+id:        CBR-CRYPTO-RB-ECDSA-KEYGEN
+title:     "Elliptic-curve (ECDSA) key generation (quantum-vulnerable — Shor)"
+severity:  info
+languages: [ruby]
+cwe:       ['CWE-327']
+source:    cybrium/crypto-bom
+message: |
+  Elliptic-curve (ECDSA) key generation detected (OpenSSL::PKey::EC.new / .generate).
+  Broken by Shor's algorithm on a quantum computer. Crypto-BOM inventory signal
+  for post-quantum migration (NIST FIPS 203/204, CNSA 2.0).
+query: |
+  (call
+    receiver: (scope_resolution
+                name: (constant) @c (#eq? @c "EC"))
+    method: (identifier) @m (#match? @m "^(new|generate)$")) @hit

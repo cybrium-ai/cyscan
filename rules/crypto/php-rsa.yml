@@ -1,0 +1,23 @@
+id:        CBR-CRYPTO-PHP-RSA-KEYGEN
+title:     "RSA key generation (quantum-vulnerable — Shor)"
+severity:  info
+languages: [php]
+cwe:       ['CWE-327']
+source:    cybrium/crypto-bom
+message: |
+  RSA key generation detected (phpseclib RSA::createKey / openssl_pkey_new
+  OPENSSL_KEYTYPE_RSA). Broken by Shor's algorithm on a quantum computer.
+  Crypto-BOM inventory signal for post-quantum migration (NIST FIPS 203/204, CNSA 2.0).
+query: |
+  [
+    (scoped_call_expression
+      scope: (qualified_name (name) @c (#eq? @c "RSA"))
+      name: (name) @m (#eq? @m "createKey")) @hit
+    (scoped_call_expression
+      scope: (name) @c2 (#eq? @c2 "RSA")
+      name: (name) @m2 (#eq? @m2 "createKey")) @hit
+    (function_call_expression
+      function: (name) @f (#eq? @f "openssl_pkey_new")
+      arguments: (arguments (argument (array_creation_expression
+        (array_element_initializer (name) @kt (#eq? @kt "OPENSSL_KEYTYPE_RSA")))))) @hit
+  ]

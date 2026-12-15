@@ -1851,6 +1851,53 @@ fn fixture_scan_reports_crypto_bom_js_set() {
     }
 }
 
+/// Crypto-BOM tree-sitter tranche for languages that gained a grammar in v1.2.7
+/// (C# / Ruby / PHP / Rust). Each fixture carries the classical key-gen calls
+/// AND a benign block (algorithm name in a comment / string, a like-named local
+/// method, a wrong method on the right receiver) that must NOT fire — proving
+/// the `query`-form rules clear the zero-FP bar the `regex` rules could not.
+fn crypto_bom_lang(fixture_ext: &str, expect_ids: &[&str], expect_count: usize) {
+    let manifest = env!("CARGO_MANIFEST_DIR");
+    let fixture  = format!("{manifest}/tests/fixtures/crypto_bom.{fixture_ext}");
+    let rules    = format!("{manifest}/rules/crypto");
+    let out = Command::cargo_bin("cyscan").unwrap()
+        .args(["scan", &fixture, "--rules", &rules, "--format", "json"])
+        .assert().get_output().stdout.clone();
+    let stdout = String::from_utf8(out).unwrap();
+    for id in expect_ids {
+        assert!(stdout.contains(id), "expected {id} in {fixture_ext} output:\n{stdout}");
+    }
+    // Exact count locks zero-FP: the fixture's benign block (algorithm name in a
+    // comment / string, a like-named local, a wrong method on the right receiver)
+    // must contribute no findings, so the total equals only the vuln calls.
+    let found = stdout.matches("\"rule_id\"").count();
+    assert_eq!(found, expect_count,
+        "{fixture_ext}: expected exactly {expect_count} findings (benign block must not fire), got {found}:\n{stdout}");
+}
+
+#[test]
+fn fixture_scan_reports_crypto_bom_csharp_set() {
+    crypto_bom_lang("cs",
+        &["CBR-CRYPTO-CS-RSA-KEYGEN","CBR-CRYPTO-CS-ECDSA-KEYGEN","CBR-CRYPTO-CS-DSA-KEYGEN"], 6);
+}
+
+#[test]
+fn fixture_scan_reports_crypto_bom_ruby_set() {
+    crypto_bom_lang("rb",
+        &["CBR-CRYPTO-RB-RSA-KEYGEN","CBR-CRYPTO-RB-ECDSA-KEYGEN","CBR-CRYPTO-RB-DSA-KEYGEN"], 3);
+}
+
+#[test]
+fn fixture_scan_reports_crypto_bom_php_set() {
+    crypto_bom_lang("php",
+        &["CBR-CRYPTO-PHP-RSA-KEYGEN","CBR-CRYPTO-PHP-ECDSA-KEYGEN","CBR-CRYPTO-PHP-DSA-KEYGEN"], 5);
+}
+
+#[test]
+fn fixture_scan_reports_crypto_bom_rust_set() {
+    crypto_bom_lang("rs", &["CBR-CRYPTO-RS-RSA-KEYGEN"], 2);
+}
+
 fn copy_tree(src: &std::path::Path, dst: &std::path::Path) {
     for entry in std::fs::read_dir(src).unwrap() {
         let entry = entry.unwrap();
