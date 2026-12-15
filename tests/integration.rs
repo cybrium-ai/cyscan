@@ -1819,6 +1819,38 @@ fn fixture_scan_reports_crypto_bom_go_set() {
     }
 }
 
+/// Crypto-BOM Java tranche (CBR-CRYPTO-JAVA-*) — regex rules, zero-FP.
+#[test]
+fn fixture_scan_reports_crypto_bom_java_set() {
+    let manifest = env!("CARGO_MANIFEST_DIR");
+    let fixture  = format!("{manifest}/tests/fixtures/CryptoBom.java");
+    let rules    = format!("{manifest}/rules/crypto");
+    let out = Command::cargo_bin("cyscan").unwrap()
+        .args(["scan", &fixture, "--rules", &rules, "--format", "json"])
+        .assert().get_output().stdout.clone();
+    let stdout = String::from_utf8(out).unwrap();
+    for id in ["CBR-CRYPTO-JAVA-RSA-KEYPAIR","CBR-CRYPTO-JAVA-EC-KEYPAIR",
+               "CBR-CRYPTO-JAVA-DSA-KEYPAIR","CBR-CRYPTO-JAVA-DH-KEYAGREE"] {
+        assert!(stdout.contains(id), "expected {id} in output:\n{stdout}");
+    }
+}
+
+/// Crypto-BOM JS/TS tranche (CBR-CRYPTO-JS-*) — tree-sitter query, zero-FP.
+#[test]
+fn fixture_scan_reports_crypto_bom_js_set() {
+    let manifest = env!("CARGO_MANIFEST_DIR");
+    let fixture  = format!("{manifest}/tests/fixtures/crypto_bom.js");
+    let rules    = format!("{manifest}/rules/crypto");
+    let out = Command::cargo_bin("cyscan").unwrap()
+        .args(["scan", &fixture, "--rules", &rules, "--format", "json"])
+        .assert().get_output().stdout.clone();
+    let stdout = String::from_utf8(out).unwrap();
+    for id in ["CBR-CRYPTO-JS-RSA-KEYGEN","CBR-CRYPTO-JS-ECDSA-KEYGEN",
+               "CBR-CRYPTO-JS-DSA-KEYGEN","CBR-CRYPTO-JS-ED25519-KEYGEN","CBR-CRYPTO-JS-DH-KEYGEN"] {
+        assert!(stdout.contains(id), "expected {id} in output:\n{stdout}");
+    }
+}
+
 fn copy_tree(src: &std::path::Path, dst: &std::path::Path) {
     for entry in std::fs::read_dir(src).unwrap() {
         let entry = entry.unwrap();
