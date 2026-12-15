@@ -1,0 +1,14 @@
+id:        CBR-CRYPTO-GO-ECDSA-CURVE
+title:     "Classical elliptic curve P-256/384/521 (ECDSA/ECDH — quantum-vulnerable, Shor)"
+severity:  info
+languages: [go]
+cwe:       ['CWE-327']
+source:    cybrium/crypto-bom
+message: |
+  Classical NIST elliptic curve selected (P-256 / P-384 / P-521). Elliptic-curve
+  keys (ECDSA / ECDH) are broken by Shor on a quantum computer. Crypto-BOM
+  inventory signal for post-quantum migration (NIST FIPS 203/204, CNSA 2.0).
+query: |
+  (call_expression function: (selector_expression
+    operand: (identifier) @o (#eq? @o "elliptic")
+    field: (field_identifier) @f (#match? @f "^P(224|256|384|521)$"))) @hit

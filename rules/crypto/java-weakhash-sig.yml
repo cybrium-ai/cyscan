@@ -1,0 +1,16 @@
+id:        CBR-CRYPTO-JAVA-WEAKHASH-SIG
+title:     "Weak hash in a signature — MD5/SHA-1 withRSA/DSA/ECDSA (forgeable)"
+severity:  info
+languages: [java]
+cwe:       ['CWE-328']
+source:    cybrium/crypto-bom
+message: |
+  MD5 or SHA-1 used as the digest in a digital signature (e.g. MD5withRSA,
+  SHA1withECDSA). Collision-forgeable regardless of quantum; crypto-BOM hygiene
+  signal — move to SHA-256+ (and a PQC signature on the CNSA 2.0 timeline).
+query: |
+  (method_invocation
+    object: [(identifier) @o (#eq? @o "Signature")
+             (field_access field: (identifier) @o (#eq? @o "Signature"))]
+    name: (identifier) @m (#eq? @m "getInstance")
+    arguments: (argument_list (string_literal (string_fragment) @s (#match? @s "(?i)^(md5|sha-?1)with(rsa|dsa|ecdsa)")))) @hit

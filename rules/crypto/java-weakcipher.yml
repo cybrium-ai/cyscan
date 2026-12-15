@@ -1,0 +1,16 @@
+id:        CBR-CRYPTO-JAVA-WEAKCIPHER
+title:     "Deprecated symmetric cipher — DES / 3DES / RC4 (broken, remove)"
+severity:  info
+languages: [java]
+cwe:       ['CWE-327']
+source:    cybrium/crypto-bom
+message: |
+  Deprecated symmetric cipher in use (DES / 3DES / RC4). Broken or critically
+  weak regardless of quantum; crypto-BOM hygiene signal — remove in favour of
+  AES-GCM / ChaCha20-Poly1305.
+query: |
+  (method_invocation
+    object: [(identifier) @o (#eq? @o "Cipher")
+             (field_access field: (identifier) @o (#eq? @o "Cipher"))]
+    name: (identifier) @m (#eq? @m "getInstance")
+    arguments: (argument_list (string_literal (string_fragment) @s (#match? @s "(?i)^(des|desede|3des|tripledes|rc4|arcfour|rc2)")))) @hit

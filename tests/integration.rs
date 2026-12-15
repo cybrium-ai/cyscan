@@ -1898,6 +1898,56 @@ fn fixture_scan_reports_crypto_bom_rust_set() {
     crypto_bom_lang("rs", &["CBR-CRYPTO-RS-RSA-KEYGEN"], 2);
 }
 
+/// Crypto-BOM extended backlog (T007 weak-hash signing · T008 deprecated ciphers ·
+/// T009 classical-curve constants · T010 PQC-positive). Each `crypto_bom_ext.<lang>`
+/// fixture mixes the real detections with a benign block (algorithm name in a
+/// comment / string, a modern/OK algorithm); the exact finding count proves the
+/// benign block contributes nothing.
+fn crypto_bom_ext(ext: &str, expect_ids: &[&str], expect_count: usize) {
+    let manifest = env!("CARGO_MANIFEST_DIR");
+    let fixture  = format!("{manifest}/tests/fixtures/crypto_bom_ext.{ext}");
+    let rules    = format!("{manifest}/rules/crypto");
+    let out = Command::cargo_bin("cyscan").unwrap()
+        .args(["scan", &fixture, "--rules", &rules, "--format", "json"])
+        .assert().get_output().stdout.clone();
+    let stdout = String::from_utf8(out).unwrap();
+    for id in expect_ids {
+        assert!(stdout.contains(id), "expected {id} in {ext} output:\n{stdout}");
+    }
+    let found = stdout.matches("\"rule_id\"").count();
+    assert_eq!(found, expect_count,
+        "{ext}: expected exactly {expect_count} findings (benign must not fire), got {found}:\n{stdout}");
+}
+
+#[test]
+fn crypto_bom_ext_python() {
+    crypto_bom_ext("py", &["CBR-CRYPTO-PY-PQC-ADOPTION","CBR-CRYPTO-PY-WEAKCIPHER","CBR-CRYPTO-PY-ECDSA-CURVE"], 7);
+}
+#[test]
+fn crypto_bom_ext_go() {
+    crypto_bom_ext("go", &["CBR-CRYPTO-GO-PQC-ADOPTION","CBR-CRYPTO-GO-WEAKCIPHER","CBR-CRYPTO-GO-ECDSA-CURVE"], 7);
+}
+#[test]
+fn crypto_bom_ext_java() {
+    crypto_bom_ext("java", &["CBR-CRYPTO-JAVA-PQC-ADOPTION","CBR-CRYPTO-JAVA-WEAKCIPHER","CBR-CRYPTO-JAVA-WEAKHASH-SIG"], 6);
+}
+#[test]
+fn crypto_bom_ext_js() {
+    crypto_bom_ext("js", &["CBR-CRYPTO-JS-PQC-ADOPTION","CBR-CRYPTO-JS-WEAKCIPHER"], 4);
+}
+#[test]
+fn crypto_bom_ext_csharp() {
+    crypto_bom_ext("cs", &["CBR-CRYPTO-CS-PQC-ADOPTION","CBR-CRYPTO-CS-WEAKCIPHER"], 4);
+}
+#[test]
+fn crypto_bom_ext_ruby() {
+    crypto_bom_ext("rb", &["CBR-CRYPTO-RB-WEAKCIPHER"], 2);
+}
+#[test]
+fn crypto_bom_ext_rust() {
+    crypto_bom_ext("rs", &["CBR-CRYPTO-RS-PQC-ADOPTION"], 4);
+}
+
 fn copy_tree(src: &std::path::Path, dst: &std::path::Path) {
     for entry in std::fs::read_dir(src).unwrap() {
         let entry = entry.unwrap();

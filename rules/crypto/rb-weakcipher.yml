@@ -1,0 +1,16 @@
+id:        CBR-CRYPTO-RB-WEAKCIPHER
+title:     "Deprecated symmetric cipher — DES / 3DES / RC4 (broken, remove)"
+severity:  info
+languages: [ruby]
+cwe:       ['CWE-327']
+source:    cybrium/crypto-bom
+message: |
+  Deprecated symmetric cipher in use (DES / 3DES / RC4). Broken or critically
+  weak regardless of quantum; crypto-BOM hygiene signal — remove in favour of
+  AES-GCM / ChaCha20-Poly1305.
+query: |
+  (call
+    receiver: (scope_resolution name: (constant) @c (#eq? @c "Cipher"))
+    method: (identifier) @m (#eq? @m "new")
+    arguments: (argument_list (string (string_content) @alg
+      (#match? @alg "(?i)^(des|rc4|rc2|des-ede)")))) @hit

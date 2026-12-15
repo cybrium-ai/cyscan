@@ -1,0 +1,17 @@
+id:        CBR-CRYPTO-JS-WEAKCIPHER
+title:     "Deprecated symmetric cipher — DES / 3DES / RC4 (broken, remove)"
+severity:  info
+languages: [javascript, typescript]
+cwe:       ['CWE-327']
+source:    cybrium/crypto-bom
+message: |
+  Deprecated symmetric cipher in use (DES / 3DES / RC4). Broken or critically
+  weak regardless of quantum; crypto-BOM hygiene signal — remove in favour of
+  AES-GCM / ChaCha20-Poly1305.
+query: |
+  (call_expression
+    function: (member_expression
+      object: (identifier) @o (#eq? @o "crypto")
+      property: (property_identifier) @p (#match? @p "^createCipher(iv)?$"))
+    arguments: (arguments . (string (string_fragment) @alg
+      (#match? @alg "(?i)^(des|3des|rc4|rc2)")))) @hit

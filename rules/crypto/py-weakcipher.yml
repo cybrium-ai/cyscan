@@ -1,0 +1,19 @@
+id:        CBR-CRYPTO-PY-WEAKCIPHER
+title:     "Deprecated symmetric cipher — DES / 3DES / RC4 (broken, remove)"
+severity:  info
+languages: [python]
+cwe:       ['CWE-327']
+source:    cybrium/crypto-bom
+message: |
+  Deprecated symmetric cipher in use (DES / 3DES / RC4). Broken or critically
+  weak regardless of quantum; crypto-BOM hygiene signal — remove in favour of
+  AES-GCM / ChaCha20-Poly1305.
+query: |
+  [
+    (call function: (attribute
+      object: (identifier) @o (#match? @o "^(DES|DES3|ARC4)$")
+      attribute: (identifier) @a (#eq? @a "new"))) @hit
+    (call function: (attribute
+      object: (identifier) @o2 (#eq? @o2 "algorithms")
+      attribute: (identifier) @a2 (#match? @a2 "^(TripleDES|ARC4|Blowfish)$"))) @hit
+  ]

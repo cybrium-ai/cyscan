@@ -9,4 +9,9 @@ message: |
   `KeyAgreement.getInstance("DH")`). Classical DH relies on discrete-log, broken by
   Shor's algorithm on a quantum computer — harvest-now-decrypt-later exposure.
   Crypto-BOM inventory signal for post-quantum migration (NIST FIPS 203, CNSA 2.0 — ML-KEM).
-regex: '(KeyPairGenerator|KeyAgreement)\.getInstance\s*\(\s*"(DH|DiffieHellman)"'
+query: |
+  (method_invocation
+    object: [(identifier) @o (#match? @o "^(KeyPairGenerator|KeyAgreement)$")
+             (field_access field: (identifier) @o (#match? @o "^(KeyPairGenerator|KeyAgreement)$"))]
+    name: (identifier) @m (#eq? @m "getInstance")
+    arguments: (argument_list (string_literal (string_fragment) @s (#match? @s "^(DH|DiffieHellman)$")))) @hit

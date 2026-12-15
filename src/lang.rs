@@ -217,6 +217,7 @@ impl Lang {
             Self::Ruby => tree_sitter_ruby::language(),
             Self::Php => tree_sitter_php::language_php(),
             Self::Rust => tree_sitter_rust::language(),
+            Self::Java => tree_sitter_java::language(),
             // Languages without tree-sitter grammars compiled in — regex-only
             _ => return None,
         })
