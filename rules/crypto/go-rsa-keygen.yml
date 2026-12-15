@@ -1,0 +1,16 @@
+id:        CBR-CRYPTO-GO-RSA-KEYGEN
+title:     "RSA private-key generation (quantum-vulnerable — Shor)"
+severity:  info
+languages: [go]
+cwe:       ['CWE-327']
+source:    cybrium/crypto-bom
+message: |
+  RSA key generation detected (`rsa.GenerateKey`). RSA is broken by a
+  cryptographically relevant quantum computer (Shor's algorithm) — exposed to
+  harvest-now-decrypt-later. Crypto-BOM inventory signal for post-quantum
+  migration (NIST FIPS 203/204, CNSA 2.0 — ML-KEM/ML-DSA successors).
+query: |
+  (call_expression
+    function: (selector_expression
+                operand: (identifier) @pkg (#eq? @pkg "rsa")
+                field: (field_identifier) @fn (#eq? @fn "GenerateKey"))) @call

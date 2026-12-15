@@ -1,0 +1,17 @@
+id:        CBR-CRYPTO-GO-ECDSA-KEYGEN
+title:     "ECDSA key generation on a classical curve (quantum-vulnerable — Shor)"
+severity:  info
+languages: [go]
+cwe:       ['CWE-327']
+source:    cybrium/crypto-bom
+message: |
+  ECDSA key generation detected (`ecdsa.GenerateKey`). Elliptic-curve signatures
+  over classical curves (P-256/384/521) are broken by Shor's algorithm on a
+  quantum computer — EC falls faster than RSA of equivalent classical strength.
+  Crypto-BOM inventory signal for post-quantum migration (NIST FIPS 204, CNSA 2.0
+  — ML-DSA, or a hybrid).
+query: |
+  (call_expression
+    function: (selector_expression
+                operand: (identifier) @pkg (#eq? @pkg "ecdsa")
+                field: (field_identifier) @fn (#eq? @fn "GenerateKey"))) @call

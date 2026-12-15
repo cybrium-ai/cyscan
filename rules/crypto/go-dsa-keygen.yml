@@ -1,0 +1,16 @@
+id:        CBR-CRYPTO-GO-DSA-KEYGEN
+title:     "DSA parameter generation (quantum-vulnerable — Shor)"
+severity:  info
+languages: [go]
+cwe:       ['CWE-327']
+source:    cybrium/crypto-bom
+message: |
+  DSA parameter generation detected (`dsa.GenerateParameters`). DSA relies on the
+  discrete-log problem, which Shor's algorithm breaks on a quantum computer.
+  Crypto-BOM inventory signal for post-quantum migration (NIST FIPS 204 / CNSA 2.0
+  — ML-DSA). DSA is also deprecated in modern protocols regardless of quantum risk.
+query: |
+  (call_expression
+    function: (selector_expression
+                operand: (identifier) @pkg (#eq? @pkg "dsa")
+                field: (field_identifier) @fn (#eq? @fn "GenerateParameters"))) @call
